@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rotor Machining & Assembly Log Book</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: linear-gradient(to bottom, #f0f4f8, #d9e2ec); padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; background: white; border-radius: 10px; box-shadow: 0 6px 12px rgba(0,0,0,0.15); overflow: hidden; }
+        h1 { background: linear-gradient(90deg, #4caf50, #9c27b0); color: white; padding: 25px; text-align: center; position: relative; }
+        #userInfo { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 0.8em; color: #f0f4f8; }
+        #logoutBtn { position: absolute; right: 150px; top: 50%; transform: translateY(-50%); padding: 8px 16px; background: #f44336; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 0.8em; }
+        .tabs { display: flex; background: #f5f5f5; border-bottom: 2px solid #ddd; }
+        .tab-btn { flex: 1; padding: 15px; background: none; border: none; cursor: pointer; font-size: 16px; font-weight: bold; transition: all 0.3s; }
+        .tab-btn.active { background: white; border-bottom: 2px solid #4caf50; color: #4caf50; }
+        .tab-btn.assembly.active { border-bottom-color: #9c27b0; color: #9c27b0; }
+        .tab-content { display: none; padding: 30px; }
+        .tab-content.active { display: block; }
+        .form-section form { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        label { font-weight: bold; margin-bottom: 5px; display: block; }
+        input, select, textarea { padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; width: 100%; }
+        .buttons { grid-column: 1 / -1; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        button { padding: 12px 24px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold; transition: all 0.3s; }
+        .btn-add.machining { background: #4caf50; color: white; }
+        .btn-add.machining:hover { background: #45a049; }
+        .btn-add.assembly { background: #9c27b0; color: white; }
+        .btn-add.assembly:hover { background: #7b1fa2; }
+        .btn-clear, .btn-export { background: #2196f3; color: white; }
+        .btn-clear:hover, .btn-export:hover { background: #1976d2; }
+        .table-section h3 { margin-bottom: 15px; color: #333; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; font-weight: bold; position: sticky; top: 0; z-index: 1; }
+        tr:hover { background: #f5f5f5; }
+        .no-logs { text-align: center; color: #666; font-style: italic; padding: 40px; background: #f8f9fa; border-radius: 5px; }
+        @media (max-width: 768px) { .tabs { flex-direction: column; } form { grid-template-columns: 1fr; } .buttons { flex-direction: column; align-items: center; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚙️ Rotor Machining & Assembly Log Book <button id="logoutBtn">Logout</button></h1>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('machining')">🔩 ROTOR CNC PRO & REJ LOG BOOK</button>
+            <button class="tab-btn assembly" onclick="switchTab('assembly')">🔧 Rotor Assembly PRO & REJ LOG BOOK</button>
+        </div>
+        
+        <!-- Machining Tab -->
+        <div id="machining" class="tab-content active">
+            <div class="form-section">
+                <h2 style="margin-bottom: 20px; color: #4caf50;">➕ ROTOR Machining PROD & REJ</h2>
+                <form id="machiningForm">
+                    <div><label for="mDate">Date:</label><input type="date" id="mDate" required></div>
+                    <div><label for="mShift">Shift:</label>
+                        <select id="mShift" required> 
+                            <option value="">Select</option>
+                            <option value="General">General</option><option value="A">A</option><option value="B">B</option>
+                            <option value="C">C</option>
+                        </select>
+                    </div>
+                    <div><label for="mTeamLeader">Team Leader:</label>
+                        <select id="mTeamLeader" required>
+                            <option value="">Select</option>
+                            <option value="NITIN KUMAR">NITIN KUMAR</option>
+                        </select>
+                    </div>
+                    <div><label for="mOperator">Operator Name:</label>
+                        <select id="mOperator" required>
+                            <option value="">Select</option>
+                            <option value="PRAMJEET">PRAMJEET</option>
+                            <option value="SANDEEP">SANDEEP</option>
+                            <option value="SUNIL">SUNIL</option>
+                            <option value="BADAL">BADAL</option>
+                            <option value="RAVINDRA">RAVINDRA</option>
+                            <option value="ANIL">ANIL</option>
+                        </select>
+                    </div>
+                    <div><label for="mMachine">Machine No.:</label>
+                        <select id="mMachine" required>
+                            <option value="">Select</option>
+                            <option value="R1">R1</option>
+                            <option value="R2">R2</option>
+                            <option value="R3">R3</option>
+                            <option value="R4">R4</option>
+                            <option value="R5">R5</option>
+                            <option value="R6">R6</option>
+                        </select>
+                    </div>
+                    <div><label for="mLhsRhs">LHS/RHS:</label><input type="text" id="mLhsRhs" required></div>
+                    <div><label for="mMaterial Code & Description">Material Code & Description:</label>
+                        <select id="mMaterial Code & Description" required>
+                            <option value="">Select</option>
+                            <option value=" 2500640	ROTOR 16 45S 29.6H MD ASY"></option>
+                            <option value="  2500746 ROTOR 16 45S 25H CRNO MD ASY"></option>
+                            <option value="  2506187 ROTOR 11.5 45S 25H CRCA MD ASY"></option>
+                            <option value=" 2507419	ROTOR 14P 14S 25H 119D MD ASY BLDC"></option>
+                            <option value=" 2508833	ROTOR 10P 25H 119D MD ASY BLDC"></option>
+                            <option value=" 2508860	ROTOR 16 45S 25H CRCA SPL MD ASY"></option>
+                            <option value="	ROTOR RING 119D V2 BLDC MD"></option>
+                            <option value=" 2538005	ROTOR 16 53S 25H CRCA MD ASY"></option>
+                            <option value=" 2538943	ROTOR 16 52S 25H CRNO 1000 MD ASY"></option>
+                            
+                        </select>
+                    </div>
+                    <div><label for="mTotalProd">Total Production:</label><input type="number" id="mTotalProd" min="0" required></div>
+                    <div><label for="mMixRej">Mixing Rejection:</label><input type="number" id="mMixRej" min="0"></div>
+                    <div><label for="mNonFillRej">Non Filling Rejection:</label><input type="number" id="mNonFillRej" min="0"></div>
+                    <div><label for="mSkewAngleRej">Skew Angle Rejection:</label><input type="number" id="mSkewAngleRej" min="0"></div>
+                    <div><label for="mCuttingRej">Cutting Rejection:</label><input type="number" id="mCuttingRej" min="0"></div>
+                    <div><label for="mMcSettingRej">M/C Setting Rejection:</label><input type="number" id="mMcSettingRej" min="0"></div>
+                    <div><label for="mOtherRej">Other Rejection:</label><input type="number" id="mOtherRej" min="0"></div>
+                    <div><label for="mTotalOk">Total OK Production:</label><input type="number" id="mTotalOk" min="0"></div>
+                    <div><label for="mManPower">Man Power:</label><input type="number" id="mManPower" min="0"></div>
+                    <div><label for="mTotalHrs">Total Working Hrs:</label><input type="number" id="mTotalHrs" min="0" step="0.1"></div>
+                    <div><label for="mUsedHrs">Used Working Hrs:</label><input type="number" id="mUsedHrs" min="0" step="0.1"></div>
+                    <div><label for="mRemarks">Remarks:</label><textarea id="mRemarks" rows="2"></textarea></div>
+                    <div class="buttons">
+                        <button type="submit" class="btn-add machining">➕ Add Machining Entry</button>
+                        <button type="button" class="btn-clear" id="mClear">🗑️ Clear</button>
+                    </div>
+                </form>
+            </div>
+            <div class="table-section">
+                <h3>📋 Machining Logs</h3>
+                <div id="mLogs"></div>
+            </div>
+        </div>
+        
+        <!-- Assembly Tab -->
+        <div id="assembly" class="tab-content">
+            <div class="form-section">
+                <h2 style="margin-bottom: 20px; color: #9c27b0;">➕ Add Assembly Entry</h2>
+                <form id="assemblyForm">
+                    <div><label for="aDate">Date:</label><input type="date" id="aDate" required></div>
+                    <div><label for="aShift">Shift:</label>
+                        <select id="aShift" required> 
+                            <option value="">Select</option>
+                            <option value="General">General</option><option value="A">A</option><option value="B">B</option>
+                            <option value="C">C</option>
+                        </select>
+                    </div>
+                    <div><label for="aTeamLeader">Team Leader:</label>
+                        <select id="aTeamLeader" required>
+                            <option value="">Select</option>
+                            <option value="NITIN KUMAR">NITIN KUMAR</option>
+                        </select>
+                    </div>
+                    <div><label for="aModel">Model:</label>
+                        <select id="aModel" required> 
+                            <option value="">Select</option>
+                            <option value="AIRWIZ PLUS">AIRWIZ PLUS</option>
+                            <option value="AIRWIZ PRIME">AIRWIZ PRIME</option>
+                            <option value="AIRWIZ LIGHT">AIRWIZ LIGHT</option>
+                            <option value="INSIGHT-G">INSIGHT-G</option>"
+                            <option value="INSIGHT-V2">INSIGHT-V2</option>
+
+                        </select>
+                    </div>
+                    <div><label for="MATERIAL CODE & DESCRIPTION">MATERIAL CODE & DES</label>
+                        <select id="MATERIAL CODE & DESCRIPTION REQUIRED">
+                            <option value="">Select</option>
+                            <option value="2536649	TOP CVR RTR AY AIRWIZ PLUS MATT BRN">2536649 TOP CVR RTR AY AIRWIZ PLUS MATT BRN</option>
+                            <option value="2536650	TOP CVR RTR AY AIRWIZ PLUS ESTM BRN MAT">2536650 TOP CVR RTR AY AIRWIZ PLUS ESTM BRN MAT</option>
+                            <option value="2536960	TOP CVR RTR AY AIRWIZ PLUS SAPHIRE BLU">2536960	TOP CVR RTR AY AIRWIZ PLUS SAPHIRE BLU</option>
+                            <option value="2536961	TOP CVR RTR AY AIRWIZ PLUS SNOW WHT MAT">2536961 TOP CVR RTR AY AIRWIZ PLUS SNOW WHT MAT</option>
+                            <option value="2536962	TOP CVR RTR AY AIRWIZ PLUS SPACE BLACK">2536962	TOP CVR RTR AY AIRWIZ PLUS SPACE BLACK</option>
+                            <option value="2536963	TOP CVR RTR AY AIRWIZ PRIME ALPS BLU">2536963 TOP CVR RTR AY AIRWIZ PRIME ALPS BLU</option>
+                            <option value="2537530  TOP CVR RTR AY AIRWIZ PRIME BLSM WHT">2537530 TOP CVR RTR AY AIRWIZ PRIME BLSM WHT</option>
+                            <option value="2537532	TOP CVR RTR AY AIRWIZ PRIME CHO BRN GLO">2537532 TOP CVR RTR AY AIRWIZ PRIME CHO BRN GLO</option>
+                            <option value="2537533	TOP CVR RTR AY AIRWIZ PRIME CHO BRN MAT">2537533 TOP CVR RTR AY AIRWIZ PRIME CHO BRN MAT</option>
+                            <option value="2537535	TOP CVR RTR AY AIRWIZ PRIME ELG BRN MAT">2537535 TOP CVR RTR AY AIRWIZ PRIME ELG BRN MAT</option>
+                            <option value="2537536	TOP CVR RTR AY AIRWIZ PRIME IMP GLD">2537536 TOP CVR RTR AY AIRWIZ PRIME IMP GLD</option>
+                            <option value="2537537	TOP CVR RTR AY AIRWIZ PRIME NOBLE IVRY">2537537	TOP CVR RTR AY AIRWIZ PRIME NOBLE IVRY</option>
+                            <option value="2537538	TOP CVR RTR AY AIRWIZ PRIME RBD BLU MAT">2537538 TOP CVR RTR AY AIRWIZ PRIME RBD BLU MAT</option>
+                            <option value="2537539	TOP CVR RTR AY AIRWIZ PRIME STR BLK MAT">2537539 TOP CVR RTR AY AIRWIZ PRIME STR BLK MAT</option>
+                            <option value="2537661	TOP CVR RTR AY AIRWIZ PLUS WHITE">2537661 TOP CVR RTR AY AIRWIZ PLUS WHITE</option>
+                            <option value="2537662	TOP CVR RTR AY AIRWIZ PLUS IVORY">2537662 TOP CVR RTR AY AIRWIZ PLUS IVORY</option>
+                         </select>
+                    </div>
+                    <div><label for="aLhsRhs">LHS/RHS:</label><input type="text" id="aLhsRhs" required></div>
+                    <div><label for="aTotalProd">Total Production:</label><input type="number" id="aTotalProd" min="0" required></div>
+                    <div><label for="aPaintRej">Paint Rejection:</label><input type="number" id="aPaintRej" min="0"></div>
+                    <div><label for="aTouchingRej">Touching Rejection:</label><input type="number" id="aTouchingRej" min="0"></div>
+                    <div><label for="aSkewAngleRej">Skew Angle Rejection:</label><input type="number" id="aSkewAngleRej" min="0"></div>
+                    <div><label for="aCuttingRej">Cutting Rejection:</label><input type="number" id="aCuttingRej" min="0"></div>
+                    <div><label for="aMcSettingRej">M/C Setting Rejection:</label><input type="number" id="aMcSettingRej" min="0"></div>
+                    <div><label for="aOtherRej">Other Rejection:</label><input type="number" id="aOtherRej" min="0"></div>
+                    <div><label for="aTotalOk">Total OK Production:</label><input type="number" id="aTotalOk" min="0"></div>
+                    <div><label for="aManPower">Man Power:</label><input type="number" id="aManPower" min="0"></div>
+                    <div><label for="aTotalHrs">Total Working Hrs:</label><input type="number" id="aTotalHrs" min="0" step="0.1"></div>
+                    <div><label for="aUsedHrs">Used Working Hrs:</label><input type="number" id="aUsedHrs" min="0" step="0.1"></div>
+                    <div><label for="aRemarks">Remarks:</label><textarea id="aRemarks" rows="2"></textarea></div>
+                    <div class="buttons">
+                        <button type="submit" class="btn-add assembly">➕ Add Assembly Entry</button>
+                        <button type="button" class="btn-clear" id="aClear">🗑️ Clear</button>
+                    </div>
+                </form>
+            </div>
+            <div class="table-section">
+                <h3>📋 Assembly Logs</h3>
+                <div id="aLogs"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const MACHINING_KEY = 'rotorMachiningLogs';
+        const ASSEMBLY_KEY = 'rotorAssemblyLogs';
+        
+        let machiningLogs = JSON.parse(localStorage.getItem(MACHINING_KEY)) || [];
+        let assemblyLogs = JSON.parse(localStorage.getItem(ASSEMBLY_KEY)) || [];
+        
+        // Login check
+        const loggedInUser = localStorage.getItem('loggedInUser');
+        if (!loggedInUser) {
+            alert('Session expired. Please login.');
+            window.location.href = '../login.html';
+        }
+        document.getElementById('userInfo').textContent = `User: ${loggedInUser}`;
+        document.getElementById('logoutBtn').onclick = () => {
+            localStorage.removeItem('loggedInUser');
+            localStorage.removeItem('loginTime');
+            window.location.href = '../login.html';
+        };
+        
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        function renderMachiningLogs() {
+            const div = document.getElementById('mLogs');
+            if (!machiningLogs.length) {
+                div.innerHTML = '<div class="no-logs">No machining logs</div>';
+                return;
+            }
+            div.innerHTML = `<table><thead><tr><th>Date</th><th>Shift</th><th>Operator</th><th>Machine</th><th>Total Prod</th><th>OK Prod</th><th>Rejections</th><th>Manpower</th></tr></thead><tbody>` +
+                machiningLogs.slice(0,50).reverse().map(l => `<tr><td>${l.date}</td><td>${l.shift}</td><td>${l.operator}</td><td>${l.machine}</td><td>${l.totalProd}</td><td>${l.totalOk}</td><td>${Object.values(l.rejections||{}).reduce((a,b)=>a+ +b,0)}</td><td>${l.manPower}</td></tr>`).join('') +
+                `</tbody></table>`;
+        }
+        
+        function renderAssemblyLogs() {
+            const div = document.getElementById('aLogs');
+            if (!assemblyLogs.length) {
+                div.innerHTML = '<div class="no-logs">No assembly logs</div>';
+                return;
+            }
+            div.innerHTML = `<table><thead><tr><th>Date</th><th>Shift</th><th>Operator</th><th>Model</th><th>Total Prod</th><th>OK Prod</th><th>Rejections</th><th>Manpower</th></th></tr></thead><tbody>` +
+                assemblyLogs.slice(0,50).reverse().map(l => `<tr><td>${l.date}</td><td>${l.shift}</td><td>${l.operator}</td><td>${l.model}</td><td>${l.totalProd}</td><td>${l.totalOk}</td><td>${Object.values(l.rejections||{}).reduce((a,b)=>a+ +b,0)}</td><td>${l.manPower}</td></tr>`).join('') +
+                `</tbody></table>`;
+        }
+        
+        // Machining Form - fixed field names and data collection
+        document.getElementById('machiningForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const log = {
+                date: document.getElementById('mDate').value,
+                shift: document.getElementById('mShift').value,
+                teamLeader: document.getElementById('mTeamLeader').value,
+                operator: document.getElementById('mOperator').value,
+                machine: document.getElementById('mMachine').value,
+                lhsRhs: document.getElementById('mLhsRhs').value,
+                model: document.getElementById('mModel').value,
+                totalProd: +document.getElementById('mTotalProd').value || 0,
+                mixRej: +document.getElementById('mMixRej').value || 0,
+                nonFillRej: +document.getElementById('mNonFillRej').value || 0,
+                skewAngleRej: +document.getElementById('mSkewAngleRej').value || 0,
+                cuttingRej: +document.getElementById('mCuttingRej').value || 0,
+                mcSettingRej: +document.getElementById('mMcSettingRej').value || 0,
+                otherRej: +document.getElementById('mOtherRej').value || 0,
+                totalOk: +document.getElementById('mTotalOk').value || 0,
+                manPower: +document.getElementById('mManPower').value || 0,
+                totalHrs: +document.getElementById('mTotalHrs').value || 0,
+                usedHrs: +document.getElementById('mUsedHrs').value || 0,
+                remarks: document.getElementById('mRemarks').value
+            };
+            log.rejections = {
+                mixing: log.mixRej,
+                nonFilling: log.nonFillRej,
+                skewAngle: log.skewAngleRej,
+                cutting: log.cuttingRej,
+                mcSetting: log.mcSettingRej,
+                other: log.otherRej
+            };
+            machiningLogs.unshift(log);
+            localStorage.setItem(MACHINING_KEY, JSON.stringify(machiningLogs));
+            renderMachiningLogs();
+            e.target.reset();
+            document.getElementById('mDate').valueAsDate = new Date().toISOString().split('T')[0];
+            alert('✅ Machining entry added successfully!');
+        });
+        
+        // Assembly Form - fixed similarly
+        document.getElementById('assemblyForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const log = {
+                date: document.getElementById('aDate').value,
+                shift: document.getElementById('aShift').value,
+                teamLeader: document.getElementById('aTeamLeader').value,
+                lhsRhs: document.getElementById('aLhsRhs').value,
+                model: document.getElementById('aModel').value,
+                totalProd: +document.getElementById('aTotalProd').value || 0,
+                paintRej: +document.getElementById('aPaintRej').value || 0,
+                touchingRej: +document.getElementById('aTouchingRej').value || 0,
+                skewAngleRej: +document.getElementById('aSkewAngleRej').value || 0,
+                cuttingRej: +document.getElementById('aCuttingRej').value || 0,
+                mcSettingRej: +document.getElementById('aMcSettingRej').value || 0,
+                otherRej: +document.getElementById('aOtherRej').value || 0,
+                totalOk: +document.getElementById('aTotalOk').value || 0,
+                manPower: +document.getElementById('aManPower').value || 0,
+                totalHrs: +document.getElementById('aTotalHrs').value || 0,
+                usedHrs: +document.getElementById('aUsedHrs').value || 0,
+                remarks: document.getElementById('aRemarks').value
+            };
+            log.rejections = {
+                paint: log.paintRej,
+                touching: log.touchingRej,
+                skewAngle: log.skewAngleRej,
+                cutting: log.cuttingRej,
+                mcSetting: log.mcSettingRej,
+                other: log.otherRej
+            };
+            assemblyLogs.unshift(log);
+            localStorage.setItem(ASSEMBLY_KEY, JSON.stringify(assemblyLogs));
+            renderAssemblyLogs();
+            e.target.reset();
+            document.getElementById('aDate').valueAsDate = new Date().toISOString().split('T')[0];
+            alert('✅ Assembly entry added successfully!');
+        });
+        
+        // Clear & Export buttons
+        document.querySelectorAll('.btn-clear').forEach(btn => {
+            btn.onclick = e => {
+                if (confirm('Clear form?')) {
+                    const form = e.target.closest('.tab-content').querySelector('form');
+                    form.reset();
+                    const dateField = form.querySelector('input[type="date"]');
+                    if (dateField) dateField.valueAsDate = new Date().toISOString().split('T')[0];
+                }
+            };
+        });
+        
+        document.querySelectorAll('.btn-export').forEach((btn, index) => {
+            btn.onclick = () => {
+                const logs = index === 0 ? machiningLogs : assemblyLogs;
+                const type = index === 0 ? 'rotor_machining' : 'rotor_assembly';
+                if (!logs.length) return alert('No data to export!');
+                
+                const headers = index === 0 ? 
+                    'Date,Shift,TeamLeader,Operator,Machine,LHS/RHS,Model,TotalProd,TotalOK,ManPower,TotalHrs,UsedHrs,Remarks,MixRej,NonFillRej,SkewAngleRej,CuttingRej,McSettingRej,OtherRej' :
+                    'Date,Shift,TeamLeader,LHS/RHS,Model,TotalProd,TotalOK,ManPower,TotalHrs,UsedHrs,Remarks,PaintRej,TouchingRej,SkewAngleRej,CuttingRej,McSettingRej,OtherRej';
+                
+                const csvRows = logs.map(log => [
+                    log.date, log.shift, log.teamLeader, log.operator, log.machine || '', log.lhsRhs || '', log.model || '',
+                    log.totalProd, log.totalOk || '', log.manPower || '', log.totalHrs || '', log.usedHrs || '', `"${log.remarks || ''}"`,
+                    log.rejections?.mixing || '', log.rejections?.nonFilling || '', log.rejections?.skewAngle || '',
+                    log.rejections?.cutting || '', log.rejections?.mcSetting || '', log.rejections?.other || ''
+                ].map(field => `"${field}"`).join(',')).reverse();
+                
+                const csv = [headers, ...csvRows].join('\n');
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${type}_${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+            };
+        });
+        
+        // Initialize
+        ['mDate', 'aDate'].forEach(id => {
+            const elem = document.getElementById(id);
+            if (elem) elem.valueAsDate = new Date().toISOString().split('T')[0];
+        });
+        renderMachiningLogs();
+        renderAssemblyLogs();
+    </script>
+</body>
+</html>

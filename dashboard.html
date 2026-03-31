@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>V-Guard Log Book Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #1e3c72, #2a5298); min-height: 100vh; }
+        .header { background: linear-gradient(90deg, #667eea, #764ba2); color: white; padding: 20px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        #userInfo { float: right; font-size: 0.9em; }
+        #logoutBtn { float: right; margin-left: 10px; padding: 8px 16px; background: #e74c3c; color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 0.9em; }
+        .dashboard { max-width: 1400px; margin: 30px auto; padding: 0 20px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; margin-bottom: 40px; }
+        .stat-card { background: white; border-radius: 15px; padding: 30px; text-align: center; box-shadow: 0 8px 25px rgba(0,0,0,0.1); transition: transform 0.3s; }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-icon { font-size: 48px; margin-bottom: 15px; }
+        .assembly { color: #2196f3; } .grinding { color: #ff9800; } .rotor { color: #4caf50; }
+        .stat-number { font-size: 36px; font-weight: bold; margin-bottom: 5px; }
+        .stat-label { color: #666; font-size: 16px; }
+        .no-data { text-align: center; padding: 40px; color: #999; font-style: italic; }
+        .nav-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 40px; }
+        .nav-card { background: white; border-radius: 15px; padding: 30px; text-align: center; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .nav-card:hover { transform: scale(1.05); box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
+        .nav-icon { font-size: 36px; margin-bottom: 15px; }
+        @media (max-width: 768px) { .stats-grid, .nav-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📊 V-Guard Manufacturing Dashboard</h1>
+        <div id="userInfo"></div>
+        <button id="logoutBtn">🚪 Logout</button>
+    </div>
+    
+    <div class="dashboard">
+        <div class="stats-grid">
+            <div class="stat-card assembly">
+                <div class="stat-icon">🏭</div>
+                <div class="stat-number" id="assemblyProd">0</div>
+                <div class="stat-label">Assembly Production Today</div>
+            </div>
+            <div class="stat-card grinding">
+                <div class="stat-icon">🔧</div>
+                <div class="stat-number" id="grindingProd">0</div>
+                <div class="stat-label">Grinding Production Today</div>
+            </div>
+            <div class="stat-card rotor">
+                <div class="stat-icon">⚙️</div>
+                <div class="stat-number" id="rotorProd">0</div>
+                <div class="stat-label">Rotor Production Today</div>
+            </div>
+            <div class="stat-card" style="color: #f44336;">
+                <div class="stat-icon">⚠️</div>
+                <div class="stat-number" id="rejections">0</div>
+                <div class="stat-label">Total Rejections Today</div>
+            </div>
+        </div>        
+        <div class="nav-grid">
+            <div class="nav-card assembly" onclick="openLog('assembly')">
+                <div class="nav-icon">🏭</div>
+                <h3>Assembly Logs</h3>
+                <p>Production & Rejection</p>
+            </div>
+            <div class="nav-card grinding" onclick="openLog('grinding')">
+                <div class="nav-icon">🔧</div>
+                <h3>Grinding Logs</h3>
+                <p>Production</p>
+            </div>
+            <div class="nav-card rotor" onclick="openLog('rotor')">
+                <div class="nav-icon">⚙️</div>
+                <h3>Rotor Logs</h3>
+                <p>Machining & Assembly</p>
+            </div>
+            <div class="nav-card" onclick="openExport()">
+                <div class="nav-icon">📊</div>
+                <h3>Export Reports</h3>
+                <p>Date-range CSV</p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:5000'; // Update port after `dotnet run`
+        const loggedInUser = localStorage.getItem('loggedInUser');
+        const token = localStorage.getItem('token');
+        
+        if (!loggedInUser || !token) {
+            window.location.href = 'login.html';
+        }
+        
+        document.getElementById('userInfo').innerHTML = `👤 ${loggedInUser}`;
+        document.getElementById('logoutBtn').onclick = () => {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        };
+        
+        const axiosInstance = axios.create({
+            baseURL: API_BASE,
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            }
+        });
+        
+        async function updateStats() {
+            try {
+                const { data } = await axiosInstance.get('/api/dashboard/stats');
+                document.getElementById('assemblyProd').textContent = data.assemblyProd.toFixed(0);
+                document.getElementById('grindingProd').textContent = data.grindingProd.toFixed(0);
+                document.getElementById('rotorProd').textContent = data.rotorProd.toFixed(0);
+                document.getElementById('rejections').textContent = data.rejections.toFixed(0);
+            } catch (error) {
+                console.error('Stats error:', error);
+                document.querySelectorAll('.stat-number').forEach(el => el.textContent = 'Error');
+            }
+        }
+        
+        function openLog(type) {
+            const urls = {
+                assembly: 'assembly log book/assembly production and rejection log book.html',
+                grinding: 'grinding log book/production.html',
+                rotor: 'rotor log book/rotor machining and assembly log book.html'
+            };
+            window.open(urls[type], '_blank');
+        }
+        
+        function openExport() {
+            window.open('export.html', '_blank');
+        }
+        
+        // Load initial data and refresh
+        updateStats();
+        setInterval(updateStats, 30000);
+    </script>
+</body>
+</html>

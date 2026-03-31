@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grinding Production Log Book</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: linear-gradient(to bottom, #fff3e0, #ffe0b2); padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; background: white; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); overflow: hidden; }
+        h1 { background: #ff9800; color: white; padding: 20px; text-align: center; position: relative; }
+        #userInfo { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 0.8em; color: #fff3e0; }
+        #logoutBtn { position: absolute; right: 150px; top: 50%; transform: translateY(-50%); padding: 8px 16px; background: #f44336; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 0.8em; }
+        .form-section { padding: 30px; }
+        form { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;  margin-bottom: 30px;}
+        label { font-weight: bold; margin-bottom: 5px; display: block; }
+        input, select, textarea { padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; width: 100%; }
+        .buttons { grid-column: 1 / -1; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        button { padding: 12px 24px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold; transition: background 0.3s; }
+        .btn-add { background: #4caf50; color: white; }
+        .btn-add:hover { background: #45a049; }
+        .btn-clear { background: #ff9800; color: white; }
+        .btn-clear:hover { background: #f57c00; }
+        .btn-export { background: #2196f3; color: white; }
+        .btn-export:hover { background: #1976d2; }
+        .table-section { padding: 20px 30px 30px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #fff3e0; font-weight: bold; position: sticky; top: 0; z-index: 1; }
+        tr:hover { background: #f9f9f9; }
+        .no-logs { text-align: center; color: #666; font-style: italic; padding: 40px; }
+        @media (max-width: 768px) { form { grid-template-columns: 1fr; } .buttons { flex-direction: column; align-items: center; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Grinding Production Log Book <button id="logoutBtn">Logout</button></h1>
+        
+        <div class="form-section">
+            <form id="grindingForm">
+                <div>
+                    <label for="date">Date:</label>
+                    <input type="date" id="date" required>
+                </div>
+                <div>
+                    <label for="shift">Shift:</label>
+                    <select id="shift" required>
+                        <option value="">Select Shift</option>
+                        <option value="General">General</option>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="teamLeader">Team Leader:</label>
+                    <select id="teamLeader" required>
+                        <option value="">Select Team Leader</option>
+                        <option value="NITIN KUMAR">NITIN KUMAR</option>
+                        <option value="DEEPAK KUMAR">DEEPAK KUMAR</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="operator">Operator Name:</label>
+                    <select id="operator" required>
+                        <option value="">Select Operator</option>
+                        <option value="MOHIT KUMAR">MOHIT KUMAR</option>
+                        <option value="ANUJ KUMAR">ANUJ KUMAR</option>
+                    </select>
+                </div>
+                  <div><label for="mModel">Model Name:</label>
+                        <select id="mModel" required>
+                            <option value="">Select</option>
+                            <option value="GLADO PRIME ES">GLADO PRIME ES</option>
+                            <option value="ENLACE ES">ENLACE ES</option>
+                            <option value="AIRWIZ PLUS">AIRWIZ PLUS</option>
+                            <option value="AIRWIZ PRIME">AIRWIZ PRIME</option>
+                            <option value="AIRWIZ LIGHT">AIRWIZ LIGHT</option>
+                            <option value="INSIGHT-G">INSIGHT-G</option>
+                        </select>
+                    </div>
+                    <div><label for="mMaterial Code & Description">Material Code & Description:</label>
+                        <select id="mMaterial Code & Description" required>
+                            <option value="2508687	STR AY 12P 11.5 MM CRCA ENLACE VX 48"></option>
+                            <option label=" 2506184	STR AY 12P 11.5 MM CRCA HIP"></option>
+                            <option label=" 2500743 STR AY 12P 16 MM CRNO"></option>
+                            <option label=" 2506795	STR AY 12P 16MM 33X34 CRNO 1000 HIP"></option>
+                            <option label=" 2508861	STR AY 12P 16MM CRCA SPL GLADO PRIME VX"></option>
+                            <option label=" 2508832	STR AY 12P 18 MM CRNO BLDC INSIGHT-G 36"></option>
+                            <option label=" 2536956	STR AY 12P 18MM AIRWIZ LIGHT 48"></option>
+                            <option label=" 2539050	STR AY 12P 18MM AIRWIZ PLUS 36"></option>
+                            <option label=" 2535048	STR AY 12P 18MM AIRWIZ PLUS 48"></option>
+                            <option label=" 2511141	STR AY 12P 18MM CRNO BLDC INSIGHT-E 48"></option>
+                            <option label=" 2508712	STR AY 12P 18MM CRNO BLDC INSIGHT-G 24"></option>
+                            <option label=" 2506509	STR AY 12P 18MM CRNO BLDC INSIGHT-G 48"></option>
+                            <option label=" 2511240	STR AY 12P 20 MM CRNO BLDC INSIGHT-G 56"></option>
+                            <option label=" 2536276	STR AY 12P 20MM CRNO HIP 21X78T"></option>
+                            <option label=" 2503480	STR AY 14P 16MM 34x35 CRNO 1000 HIP"></option>
+                            <option label=" 2538007	STR AY 14P 16MM CRNO GLADO PRIME ES 48"></option>
+                            <option label=" 2506658	STR AY 14P 16MM IMAGINA VX 48"></option>
+                            <option label=" 2538018	STR AY 14P 16MM SNOWGALE ES 48"></option>
+                            <option label=" 2507106	STR AY 18P 12 MM 29 SWG BLDC HV"></option>
+                            <option label=" 2503436	STR AY 18P 12MM CRNO BLDC AL"></option>
+                            <option label=" 2503718	STR AY 18P 12MM CRNO ROMANZA ART BLDC"></option>
+                            <option label=" 2507431	STR AY 18P 12MM ENVIRO PLUS-SE 48"></option>
+                            <option label=" 2500641	STR AY 6P 16 MM"></option>
+                            <option label=" 2510649	STR AY VG 12P 14MM SNOWGALE SE"></option>
+                        </select>
+                    </div>
+                 <div>
+                    <label for="grinderUsed">Grinders Used:</label>
+                    <input type="text" id="grinderUsed" required>
+                </div>
+                <div>
+                    <label for="okProduction">OK Production:</label>
+                    <input type="number" id="okProduction" min="0" required>
+                </div>
+                <div>
+                    <label for="ocRejection">OC Rejection:</label>
+                    <input type="number" id="ocRejection" min="0">
+                </div>
+                <div>
+                    <label for="sizeVariationRejection">Size Variation Rejection:</label>
+                    <input type="number" id="sizeVariationRejection" min="0">
+                </div>
+                <div>
+                    <label for="totalProduction">Total Production:</label>
+                    <input type="number" id="totalProduction" min="0" required>
+                </div>
+                <div>
+                    <label for="manPower">Manpower:</label>
+                    <input type="number" id="manPower" min="0" required>
+                </div>
+                <div>
+                    <label for="totalWorkingHrs">Total Working Hrs:</label>
+                    <input type="number" id="totalWorkingHrs" min="0" step="0.1" required>
+                </div>
+                <div>
+                    <label for="usedWorkingHrs">Used Working Hrs:</label>
+                    <input type="number" id="usedWorkingHrs" min="0" step="0.1" required>
+                </div>
+                <div>
+                    <label for="remarks">Remarks:</label>
+                    <textarea id="remarks" rows="3" placeholder="Tool used, tolerance achieved, etc..."></textarea>
+                </div>
+                <div class="buttons">
+                    <button type="submit" class="btn-add">➕ Add Entry</button>
+                    <button type="button" class="btn-clear" id="clearBtn">🗑️ Clear Form</button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="table-section">
+            <h2>📋 Grinding Production Logs</h2>
+            <div id="logsTable"></div>
+        </div>
+    </div>
+    
+    <script>
+        const STORAGE_KEY = 'grindingProductionLogs';
+        const loggedInUser = localStorage.getItem('loggedInUser');
+        let logs = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        
+        // Login check
+        if (!loggedInUser) {
+            alert('Session expired. Please login.');
+            window.location.href = '../login.html';
+        }
+        document.getElementById('userInfo').textContent = `User: ${loggedInUser}`;
+        document.getElementById('logoutBtn').onclick = () => {
+            localStorage.removeItem('loggedInUser');
+            localStorage.removeItem('loginTime');
+            window.location.href = '../login.html';
+        };
+        
+        const form = document.getElementById('grindingForm');
+        const logsDiv = document.getElementById('logsTable');
+        const clearBtn = document.getElementById('clearBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        
+        // Set today's date
+        document.getElementById('date').valueAsDate = new Date().toISOString().split('T')[0];
+        
+        function renderLogs() {
+            if (logs.length === 0) {
+                logsDiv.innerHTML = '<div class="no-logs">No grinding logs yet. Add your first entry!</div>';
+                return;
+            }
+            const table = `<table>
+                <thead><tr>
+                    <th>Date</th><th>Shift</th><th>Team Leader</th><th>Operator</th><th>OK Prod</th><th>Total Prod</th><th>Rejections</th><th>Manpower</th><th>Remarks</th>
+                </tr></thead>
+                <tbody>${logs.map(log => `
+                    <tr>
+                        <td>${log.date}</td><td>${log.shift}</td><td>${log.teamLeader}</td><td>${log.operator}</td><td>${log.model}</td>
+                        <td>${log.materialcode&description}</td><td>${log.okProduction}</td><td>${log.totalProduction}</td><td>${log.ocRejection}</td>
+                        <td>${log.grinderUsed}</td><td>${totalworkinghours}</td><td>${log.sizevariablerejection}</td><td>${log.manPower}</td>
+                        </td>${totalworkinghours}<td>${log.usedworkinghours}</td><td>${log.remarks}</td>
+                    </tr>
+                `).reverse().join('')}</tbody></table>`;
+            logsDiv.innerHTML = table;
+        }
+        
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const log = {
+                date: document.getElementById('date').value,
+                shift: document.getElementById('shift').value,
+                teamLeader: document.getElementById('teamLeader').value,
+                operator: document.getElementById('operator').value,
+                model:document.getElementById('model').value,
+                materialcode:document.getElementById('materialcode'.value), 
+                grinderUsed: document.getElementById('grinderUsed').value,
+                okProduction: +document.getElementById('okProduction').value || 0,
+                ocRejection: +document.getElementById('ocRejection').value || 0,
+                sizeVariationRejection: +document.getElementById('sizeVariationRejection').value || 0,
+                totalProduction: +document.getElementById('totalProduction').value || 0,
+                manPower: +document.getElementById('manPower').value || 0,
+                totalWorkingHrs: +document.getElementById('totalWorkingHrs').value || 0,
+                usedWorkingHrs: +document.getElementById('usedWorkingHrs').value || 0,
+                remarks: document.getElementById('remarks').value
+            };
+            logs.unshift(log);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+            renderLogs();
+            form.reset();
+            document.getElementById('date').valueAsDate = new Date().toISOString().split('T')[0];
+            alert('✅ Grinding entry added successfully!');
+        });
+        
+        clearBtn.addEventListener('click', () => {
+            if (confirm('Clear form?')) {
+                form.reset();
+                document.getElementById('date').valueAsDate = new Date().toISOString().split('T')[0];
+            }
+        });
+        
+        exportBtn.addEventListener('click', () => {
+            if (logs.length === 0) return alert('No logs to export!');
+            const csv = ['Date,Shift,TeamLeader,Operator,Model,Materialcode&description,GrindersUsed,OKProduction,OCRejection,SizeVarRejection,TotalProduction,ManPower,TotalWorkingHrs,UsedWorkingHrs,Remarks']
+                .concat(logs.map(log => [
+                    log.date, log.shift, log.teamLeader, log.operator,log.model ,log.materialcode&description || '',
+                    log.grinderUsed ,log.okProduction, log.ocRejection, log.sizeVariationRejection, log.totalProduction,
+                    log.manPower, log.totalWorkingHrs, log.usedWorkingHrs, `"${log.remarks.replace(/"/g, '""')}"`
+                ].join(',')))
+                .join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `grinding_production_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+        });
+        
+        renderLogs();
+    </script>
+</body>
+</html>

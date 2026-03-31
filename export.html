@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>V-Guard Log Export</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: linear-gradient(135deg, #667eea, #764ba2); min-height: 100vh; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); padding: 40px; }
+        h1 { text-align: center; color: #333; margin-bottom: 30px; background: linear-gradient(90deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .form-group { margin-bottom: 25px; }
+        label { display: block; font-weight: bold; margin-bottom: 8px; color: #555; }
+        input, select { width: 100%; padding: 12px 15px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px; transition: border-color 0.3s; }
+        input:focus, select:focus { outline: none; border-color: #667eea; }
+        .date-range { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        button { width: 100%; padding: 15px; background: linear-gradient(90deg, #4caf50, #45a049); color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; transition: transform 0.3s; margin-top: 10px; }
+        button:hover { transform: translateY(-2px); }
+        button:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+        .preview { margin-top: 30px; background: #f8f9fa; border-radius: 8px; padding: 20px; display: none; }
+        .preview h3 { margin-bottom: 15px; color: #333; }
+        #previewTable { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+        #previewTable th, #previewTable td { padding: 8px; text-align: left; border-bottom: 1px solid #dee2e6; }
+        #previewTable th { background: #e9ecef; font-weight: bold; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 20px; }
+        .stat { background: white; padding: 15px; border-radius: 8px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .stat-value { font-size: 24px; font-weight: bold; color: #4caf50; }
+        .stat-label { color: #666; font-size: 14px; margin-top: 5px; }
+        @media (max-width: 768px) { .date-range { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 V-Guard Log Export</h1>
+        
+        <form id="exportForm">
+            <div class="form-group">
+                <label for="area">Select Area:</label>
+                <select id="area" required>
+                    <option value="">Choose Area</option>
+                    <option value="grinding">Grinding Production</option>
+                    <option value="rotor-machining">Rotor Machining</option>
+                    <option value="rotor-assembly">Rotor Assembly</option>
+                    <option value="assembly">Assembly Production</option>
+                    <option value="assembly-rejection">Assembly Rejection</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Date Range:</label>
+                <div class="date-range">
+                    <div>
+                        <label for="startDate">From:</label>
+                        <input type="date" id="startDate">
+                    </div>
+                    <div>
+                        <label for="endDate">To:</label>
+                        <input type="date" id="endDate">
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit" id="exportBtn">📥 Download CSV</button>
+        </form>
+        
+        <div class="preview" id="preview">
+            <h3>📋 Data Preview & Stats</h3>
+            <div class="stats" id="stats"></div>
+            <div id="previewTable"></div>
+        </div>
+    </div>
+    
+    <script>
+        const STORAGE_KEYS = {
+            'grinding': 'grindingProductionLogs',
+            'rotor-machining': 'rotorMachiningLogs',
+            'rotor-assembly': 'rotorAssemblyLogs',
+            'assembly': 'assemblyProdCombined',
+            'assembly-rejection': 'assemblyRejCombined'
+        };
+        
+        const loggedInUser = localStorage.getItem('loggedInUser');
+        if (!loggedInUser) {
+            window.location.href = 'login.html';
+        }
+        
+        const form = document.getElementById('exportForm');
+        const areaSelect = document.getElementById('area');
+        const startDate = document.getElementById('startDate');
+        const endDate = document.getElementById('endDate');
+        const exportBtn = document.getElementById('exportBtn');
+        const preview = document.getElementById('preview');
+        const statsDiv = document.getElementById('stats');
+        const previewTable = document.getElementById('previewTable');
+        
+        // Set default date range to last 30 days
+        const today = new Date();
+        const thirtyDaysAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+        startDate.valueAsDate = thirtyDaysAgo;
+        endDate.valueAsDate = today;
+        
+        areaSelect.addEventListener('change', loadPreview);
+        startDate.addEventListener('change', loadPreview);
+        endDate.addEventListener('change', loadPreview);
+        
+        function loadPreview() {
+            const area = areaSelect.value;
+            if (!area) {
+                preview.style.display = 'none';
+                return;
+            }
+            
+            const key = STORAGE_KEYS[area];
+            const logs = JSON.parse(localStorage.getItem(key)) || [];
+            const start = new Date(startDate.value + 'T00:00:00');
+            const end = new Date(endDate.value + 'T23:59:59');
+            
+            const filteredLogs = logs.filter(log => {
+                const logDate = new Date(log.date + 'T00:00:00');
+                return logDate >= start && logDate <= end;
+            });
+            
+            if (filteredLogs.length === 0) {
+                preview.style.display = 'block';
+                statsDiv.innerHTML = '<div style="text-align: center; color: #999; padding: 20px;">No data found for selected criteria</div>';
+                previewTable.innerHTML = '';
+                return;
+            }
+            
+            // Stats
+            const totalRecords = filteredLogs.length;
+            const totalProduction = filteredLogs.reduce((sum, log) => sum + (log.totalProduction || log.quantity || log.totalProd || 0), 0);
+            const totalOK = filteredLogs.reduce((sum, log) => sum + (log.okProduction || log.totalOk || 0), 0);
+            
+            statsDiv.innerHTML = `
+                <div class="stat">
+                    <div class="stat-value">${totalRecords}</div>
+                    <div class="stat-label">Records</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">${totalProduction.toLocaleString()}</div>
+                    <div class="stat-label">Total Production</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">${totalOK.toLocaleString()}</div>
+                    <div class="stat-label">OK Production</div>
+                </div>
+            `;
+            
+            // Preview table (last 10 records)
+            const previewLogs = filteredLogs.slice(-10).reverse();
+            const headers = ['Date', 'Shift', 'Operator', 'Total Prod', 'OK Prod', 'Remarks'];
+            previewTable.innerHTML = `<table id="previewTable">
+                <thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+                <tbody>${previewLogs.map(log => `<tr>
+                    <td>${log.date}</td>
+                    <td>${log.shift}</td>
+                    <td>${log.operator || log.teamLeader || '-'}</td>
+                    <td>${log.totalProduction || log.quantity || log.totalProd || 0}</td>
+                    <td>${log.okProduction || log.totalOk || 0}</td>
+                    <td>${log.remarks ? log.remarks.substring(0, 50) + '...' : '-'}</td>
+                </tr>`).join('')}</tbody>
+            </table>`;
+            
+            preview.style.display = 'block';
+        }
+        
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const area = areaSelect.value;
+            if (!area) {
+                alert('Please select an area');
+                return;
+            }
+            
+            const key = STORAGE_KEYS[area];
+            const logs = JSON.parse(localStorage.getItem(key)) || [];
+            const start = new Date(startDate.value + 'T00:00:00');
+            const end = new Date(endDate.value + 'T23:59:59');
+            
+            const filteredLogs = logs.filter(log => {
+                const logDate = new Date(log.date + 'T00:00:00');
+                return logDate >= start && logDate <= end;
+            });
+            
+            if (filteredLogs.length === 0) {
+                alert('No data found for selected criteria');
+                return;
+            }
+            
+            // Generate CSV headers based on area
+            let headers = [];
+            if (area === 'grinding') {
+                headers = ['Date', 'Shift', 'TeamLeader', 'Operator', 'GrindersUsed', 'OKProduction', 'OCRejection', 'SizeVarRejection', 'TotalProduction', 'ManPower', 'TotalWorkingHrs', 'UsedWorkingHrs', 'Remarks'];
+            } else if (area === 'rotor-machining' || area === 'rotor-assembly') {
+                headers = ['Date', 'Shift', 'TeamLeader', 'Operator', 'Machine', 'LHS/RHS', 'Model', 'TotalProd', 'TotalOK', 'ManPower', 'TotalHrs', 'UsedHrs', 'Remarks'];
+            } else {
+                headers = ['Date', 'Shift', 'Model', 'TotalProd', 'OKProd', 'Rejections', 'ManPower', 'Remarks'];
+            }
+            
+            // Generate CSV rows
+            const csvRows = filteredLogs.map(log => {
+                const row = [];
+                headers.forEach(header => {
+                    let value = log[header.toLowerCase().replace(/ /g, '')] || log[header.toLowerCase()] || '';
+                    row.push(`"${String(value).replace(/"/g, '""')}"`);
+                });
+                return row.join(',');
+            }).reverse(); // Newest first
+            
+            const csvContent = [headers.join(','), ...csvRows].join('\r\n');
+            
+            // Create downloadable file with UTF-8 BOM for Excel compatibility
+            const bom = '\uFEFF';
+            const blob = new Blob([bom + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${area.replace('-', '_')}_export_${startDate.value}_to_${endDate.value}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert(`✅ Exported ${filteredLogs.length} records successfully!`);
+        });
+    </script>
+</body>
+</html>
